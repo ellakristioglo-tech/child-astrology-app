@@ -75,7 +75,8 @@
 
   function language() {
     const value = localStorage.getItem('language') || window.currentLanguage || 'nl';
-    return COPY[value] ? value : 'nl';
+    if (value === 'uk') return 'ua';
+    return Object.prototype.hasOwnProperty.call(COPY, value) ? value : 'nl';
   }
   function text() { return COPY[language()]; }
   function escapeHtml(value) { return String(value ?? '').replace(/[&<>'\"]/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','\"':'&quot;'}[char])); }
@@ -153,10 +154,10 @@
     document.head.appendChild(script);
   }
   function track(eventName, params) {
-    if (!ALLOWED_EVENTS.has(eventName)) return;
+    if (!ALLOWED_EVENTS.has(eventName) || !consentGranted()) return;
     const localParams = safeParams(params);
     remember(eventName, localParams);
-    if (validMeasurementId() && consentGranted()) {
+    if (validMeasurementId()) {
       loadGoogleTag();
       window.gtag?.('event', eventName, remoteParams(eventName, params));
     }
@@ -171,6 +172,7 @@
       window.gtag?.('consent', 'update', {analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
       loadGoogleTag();
     } else {
+      localStorage.removeItem(LOCAL_KEY);
       window[`ga-disable-${CONFIG.measurementId}`] = true;
       window.gtag?.('consent', 'update', {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
       cleanGoogleCookies();
@@ -250,7 +252,13 @@
     }
   }
 
-  window.AppAnalytics = {track, render:renderPanel, setConsent, openPreferences, getConsent:()=>consentState() || 'unset', resetConsent:()=>{localStorage.removeItem(CONSENT_KEY);renderPanel();renderConsent();}, isConnected:validMeasurementId};
+  function resetConsent() {
+    setConsent(false);
+    localStorage.removeItem(CONSENT_KEY);
+    renderPanel();
+    renderConsent();
+  }
+  window.AppAnalytics = {track, render:renderPanel, setConsent, openPreferences, getConsent:()=>consentState() || 'unset', resetConsent, isConnected:validMeasurementId};
   document.addEventListener('app:launch-gate-changed', renderConsent);
   document.addEventListener('app:language-changed', () => { renderPanel(); renderConsent(); });
   document.addEventListener('app:consultation-question', (event) => track('consultation_question', {topic:publicTopic(event.detail?.topic || 'other')}));
@@ -262,6 +270,7 @@
   document.addEventListener('app:scent-order', (event) => track('scent_order_started', {mode:event.detail?.mode || 'family'}));
   document.addEventListener('DOMContentLoaded', () => {
     if (localStorage.getItem(LEGACY_CONSENT_KEY) === 'denied' && !consentState()) localStorage.setItem(CONSENT_KEY, 'denied');
+    if (!consentGranted()) localStorage.removeItem(LOCAL_KEY);
     loadGoogleTag();
     bindNavigation();
     track('app_open', {source:window.matchMedia?.('(display-mode: standalone)').matches ? 'installed' : 'browser'});

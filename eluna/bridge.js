@@ -9,6 +9,8 @@
   let nextHash = '';
   const code = () => currentLanguage === 'ua' ? 'uk' : currentLanguage;
   function refresh() {
+    const retry = document.getElementById('vera-retry');
+    if (retry) retry.textContent = ({ru:'Загрузить снова', uk:'Завантажити знову', en:'Reload', nl:'Opnieuw laden'})[code()] || 'Reload';
     if (!window.CAAuth?.isAuthed() || document.querySelector('.launch-gate')) return;
     if (loadedLanguage === code()) return;
     loadedLanguage = code();

@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Child Astrology - VE | Vera Eluna</title>
     <meta name="description" content="Child Astrology helpt ouders de talenten, emoties, communicatie en leerstijl van hun kind symbolisch te verkennen — zonder diagnoses of voorspellingen.">
-    <meta name="theme-color" content="#1a1a3e">
+    <meta name="theme-color" content="#060f1e">
+    <link rel="preload" href="eluna/Vera-Eluna-Rays.png" as="image">
+    <style>
+      html { background:#060f1e }
+      #vera-start { position:fixed;inset:0;z-index:15000;background:#060f1e;display:grid;place-content:center;justify-items:center;gap:18px }
+      #vera-start img { width:min(56vw,216px);height:auto;filter:invert(1) hue-rotate(180deg) brightness(1.4) }
+      #vera-start a { color:#efdaaa;font:16px system-ui;visibility:hidden;animation:vera-retry 0s 12s forwards }
+      @keyframes vera-retry { to {visibility:visible} }
+      body:not(:has(#home.vera-ready,.section.active:not(#home))) > :is(.app,.mobile-bottom-nav) {visibility:hidden!important}
+      body:has(#home.vera-ready,.section.active:not(#home)) #vera-start {display:none}
+      body:is(.ca-auth-open,.launch-gate-open) #vera-start a {display:none}
+    </style>
     <meta name="referrer" content="no-referrer">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
     <meta name="apple-mobile-web-app-title" content="Child Astrology">
@@ -39,6 +50,10 @@
 <link rel="stylesheet" href="eluna/theme.css?v=__APP_BUILD_VERSION__">
 </head>
 <body>
+    <div id="vera-start" role="status">
+        <img src="eluna/Vera-Eluna-Rays.png" width="216" height="144" alt="Vera Eluna">
+        <a href="./" id="vera-retry">Opnieuw laden</a>
+    </div>
     <div class="app">
         <nav class="sidebar">
             <div class="logo">

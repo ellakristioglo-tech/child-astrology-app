@@ -1,4 +1,4 @@
-const $=q=>document.querySelector(q),getPref=k=>{try{return localStorage.getItem('ve-'+k)}catch{return null}},putPref=(k,v)=>{try{localStorage.setItem('ve-'+k,v)}catch{}}
+const $=q=>document.querySelector(q)
 const tabs=R(`
 Сегодня|Vandaag|Today|Сьогодні
 Портрет|Portret|Portrait|Портрет
@@ -12,21 +12,10 @@ let current=n
 const tabName=()=>location.hash.slice(1)
 const keys=['today','portrait','family','book','more']
 main.innerHTML='<header></header><article id="today"></article><article id="portrait"></article><article id="family"></article><article id="book"></article><article id="more"></article><nav class="dock">'+tabs.map((s,i)=>'<a href="#'+keys[i]+'">'+icon(i)+s+'</a>').join('')+'</nav>'
-const markNames=R(`
-Монограмма|Monogram|Monogram|Монограма
-Орбита|Baan|Orbit|Орбіта
-Восход|Zonsopgang|Sunrise|Схід сонця
-Подпись|Handtekening|Signature|Підпис`)
-const chooseMark=T('Логотип|Logo|Logo|Логотип')
-function asset(i){if(i===3)return "/eluna/Vera-Eluna-Rays.png";return '/eluna/signature'+i+(i===3?'.png':'.svg')}
-function pickMark(i){
- document.body.classList.toggle('inkLogo',i===3)
- brand.innerHTML='<img class="signature" src="'+asset(i)+'" alt="Vera Eluna">'
- author.querySelector('.tag')?.remove()
- author.querySelector('h2').innerHTML='<img class="aboutLogo" src="'+asset(i)+'" alt="Vera Eluna">'
- putPref('signatureRays',i)
- document.querySelectorAll('.brandPick').forEach((b,k)=>b.setAttribute('aria-pressed',String(i===Number(b.dataset.idx))))
-}
+document.body.classList.add('inkLogo')
+brand.innerHTML='<img class="signature" src="/eluna/Vera-Eluna-Rays.png" alt="Vera Eluna">'
+author.querySelector('.tag')?.remove()
+author.querySelector('h2').innerHTML='<img class="aboutLogo" src="/eluna/Vera-Eluna-Rays.png" alt="Vera Eluna">'
 brand.href='#today';$('header').append(brand,language)
 language.onchange=()=>{const code=langs[language.value];window.parent.postMessage({eluna:'language',code,tab:tabName()},location.origin)}
 $('#today').append(weeklyBox);$('#family').append(family);$('#book').append(volume);$('#more').append(author)
@@ -63,15 +52,20 @@ function makePic(i,cls){const pic=new Image();pic.src='/eluna/sky/'+i+'.jpg';pic
 $('#adult').onchange=()=>dashboard()
 ;[...grid.children].forEach((a,i)=>a.innerHTML=skyImg(i)+'<span>'+signs[i]+'</span>')
 function navigate(){
- let k=keys.indexOf(tabName());if(k<0)k=n>=0?1:0
+ const section=tabName()
+ let k=keys.indexOf(['about','logo'].includes(section)?'more':section);if(k<0)k=n>=0?1:0
  document.querySelectorAll('article').forEach((a,i)=>a.hidden=i!==k)
  document.querySelectorAll('.dock a').forEach((a,i)=>a.setAttribute('aria-current',i===k?'page':'false'))
  document.title=k===0&&location.pathname==='/'?'Vera Eluna · Детская астрология':tabs[k]+' · Vera Eluna';window.scrollTo({top:0,behavior:'instant'});if(k===0&&current>=0)dashboard()
+ if(section==='about') {
+   const panel=author.closest('details')
+   if(panel){panel.open=true;requestAnimationFrame(()=>panel.scrollIntoView({block:'start',behavior:'instant'}))}
+ }
 }
 if(current>=0)selectSign(current);else dashboard()
 $('#kid').onchange=e=>selectSign(+e.target.value)
 $('#bookSign').onchange=e=>selectSign(+e.target.value)
-addEventListener('hashchange',navigate);navigate()
+addEventListener('hashchange',navigate)
 const sectionNames=[T('Натальная карта ребёнка|Geboortehoroscoop|Child Astrology|Натальна карта дитини'),T('Таро Тота|Thoth Tarot|Thoth Tarot|Таро Тота'),T('Аромат родителей|Parent Scent|Parent Scent|Аромат батьків')]
 const sectionInfo=R(`
 Карта по дате, времени и месту рождения|Datum, tijd en geboorteplaats|Birth date, time and place|Дата, час і місце народження
@@ -100,7 +94,6 @@ document.addEventListener('click',e=>{
  if(a){const i=['#birth','#tarot','#scent'].indexOf(a.hash);if(i>=0){e.preventDefault();openSection(i)}}
  const b=e.target.closest('button');if(!b)return
  if(b.hasAttribute('data-sign'))selectSign(+b.dataset.sign)
- if(b.hasAttribute('data-idx'))pickMark(+b.dataset.idx)
  const action=b.dataset.fn
  if(action==='openBook()')openBook()
  if(action==='next(this)')next(b)
@@ -108,13 +101,6 @@ document.addEventListener('click',e=>{
  if(action?.startsWith('card('))card(current)
 })
 family.querySelector('form').onsubmit=e=>{e.preventDefault();match()}
-const pickerBox=document.createElement('details')
-pickerBox.className='brandOptions'
-pickerBox.innerHTML='<summary>'+chooseMark+'</summary>'+[3,0,1,2].map(i=>'<button data-idx="'+i+'" class="brandPick" aria-label="'+markNames[i]+'" ><img class="signature" src="'+asset(i)+'" alt=""><span>'+(i===3?'':i+1)+'</span></button>').join('')
-menuBox.querySelector('h2').after(pickerBox)
-pickMark(['0','1','2','3'].includes(getPref('signatureRays'))?+getPref('signatureRays'):3)
-function viewMarks(){if(['#logo','#about'].includes(location.hash)){pickerBox.open=location.hash==='#logo';if(!pickerBox.open){const panel=author.closest('details');panel.open=true;requestAnimationFrame(()=>panel.scrollIntoView({block:'start',behavior:'instant'}))}document.querySelectorAll('article').forEach(a=>a.hidden=a.id!=='more');document.querySelectorAll('.dock a').forEach((a,i)=>a.setAttribute('aria-current',i===4?'page':'false'));document.title=tabs[4]+' · Vera Eluna'}}
-addEventListener('hashchange',viewMarks);viewMarks()
-
+navigate()
 if(window.parent===window)location.replace('/')
 else window.parent.postMessage({eluna:'ready'},location.origin)

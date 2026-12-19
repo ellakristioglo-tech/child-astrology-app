@@ -6,13 +6,15 @@
   frame.title = 'Vera Eluna';
   frame.id = 'vera-dashboard';
   let loadedLanguage;
+  let nextHash = '';
   const code = () => currentLanguage === 'ua' ? 'uk' : currentLanguage;
   function refresh() {
     if (!window.CAAuth?.isAuthed() || document.querySelector('.launch-gate')) return;
     if (loadedLanguage === code()) return;
     loadedLanguage = code();
     home.classList.remove('vera-ready');
-    frame.src = 'eluna/index.html?lang=' + encodeURIComponent(loadedLanguage);
+    frame.src = 'eluna/index.html?lang=' + encodeURIComponent(loadedLanguage) + nextHash;
+    nextHash = '';
     if (!frame.isConnected) home.prepend(frame);
   }
   window.addEventListener('message', event => {
@@ -26,6 +28,7 @@
       document.querySelector('.main-content').scrollTop = 0;
     }
     if (message.eluna === 'language' && ['ru','uk','en','nl'].includes(message.code)) {
+      nextHash = ['today','portrait','family','book','more','about','logo'].includes(message.tab) ? '#' + message.tab : '';
       window.changeLanguage(message.code === 'uk' ? 'ua' : message.code);
       refresh();
     }

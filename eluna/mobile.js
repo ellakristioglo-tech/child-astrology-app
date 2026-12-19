@@ -28,7 +28,7 @@ function pickMark(i){
  document.querySelectorAll('.brandPick').forEach((b,k)=>b.setAttribute('aria-pressed',String(i===Number(b.dataset.idx))))
 }
 brand.href='#today';$('header').append(brand,language)
-language.onchange=()=>{const code=langs[language.value];window.parent.postMessage({eluna:'language',code},location.origin)}
+language.onchange=()=>{const code=langs[language.value];window.parent.postMessage({eluna:'language',code,tab:tabName()},location.origin)}
 $('#today').append(weeklyBox);$('#family').append(family);$('#book').append(volume);$('#more').append(author)
 $('#portrait').innerHTML='<h2>'+choose+'</h2><div id="reading"></div>'
 $('#reading').before(grid)

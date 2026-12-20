@@ -1,5 +1,6 @@
 (function(){
   'use strict';
+  const localStorage = globalThis.CAStore || globalThis.localStorage;
   const STORE='parentScentCodeV2';
   const LEGACY_STORE='familyScentCodeV1';
   const RETENTION_MS=90*24*60*60*1000;
@@ -113,7 +114,7 @@
   };
   const state={mode:'parents',ageConfirmed:false,people:[],places:{},result:null,searchTimers:{},controllers:{}};
   const rolesFor={my:['self'],parents:['self','partner']};
-  function lang(){const stored=window.CAStore.getItem('language'),html=(document.documentElement.lang||'').toLowerCase(),fromHtml=html==='uk'?'ua':html.slice(0,2);if(COPY[stored])return stored;if(typeof currentLanguage!=='undefined'&&COPY[currentLanguage])return currentLanguage;if(COPY[fromHtml])return fromHtml;return'nl';}
+  function lang(){const stored=localStorage.getItem('language'),html=(document.documentElement.lang||'').toLowerCase(),fromHtml=html==='uk'?'ua':html.slice(0,2);if(COPY[stored])return stored;if(typeof currentLanguage!=='undefined'&&COPY[currentLanguage])return currentLanguage;if(COPY[fromHtml])return fromHtml;return'nl';}
   function c(){return COPY[lang()];}
   const SCENT_NAMES={
     ru:{'Golden Roots':'Золотые корни','Luminous Air':'Сияющий воздух','Amber Tide':'Янтарный прилив','Silver Garden':'Серебряный сад','Velvet Roots':'Бархатные корни','Quiet Horizon':'Тихий горизонт','Solar Ember':'Солнечный жар','Deep Garden':'Глубокий сад','Clear Orbit':'Ясная орбита','Moonlit Tide':'Лунный прилив'},
@@ -246,7 +247,7 @@
         const elements=Object.keys(elementTotals).sort((a,b)=>elementTotals[b]-elementTotals[a]);
         const hasTension=charts.length>1&&charts.some((item,index)=>charts.slice(index+1).some(other=>aspectScore(item.chart.positions.Moon.longitude,other.chart.positions.Saturn.longitude)>.5));
         state.result={name:makeName(charts,scores),top,heart,base,charts,composition:composition(charts),dominant:elements[0],secondary:elements[1],balancing:hasTension?'greenTea':null,createdAt:new Date().toISOString()};
-        window.CAStore.setItem(STORE,JSON.stringify({mode:state.mode,result:serialiseResult(state.result)}));
+        localStorage.setItem(STORE,JSON.stringify({mode:state.mode,result:serialiseResult(state.result)}));
         document.dispatchEvent(new CustomEvent('app:scent-generated',{detail:{mode:state.mode}}));
         document.getElementById('familyScentResult').innerHTML=resultMarkup(state.result);
         bindOrderActions();
@@ -278,6 +279,6 @@
     return `<article class="scent-result"><div class="scent-result-top"><div><div class="scent-code">${c().result}</div><div class="scent-name">“${esc(scentName(result.name))}”</div><div class="scent-members-line">${c().members}: ${esc(people)}</div></div><div class="scent-bottle" aria-hidden="true"></div></div><div class="scent-pyramid">${pyramid}</div><div class="scent-story"><h4>${c().story}</h4>${story(result)}</div><div class="scent-note-reasons"><div class="scent-note-reason"><strong>${esc(noteName(result.top[0]))}</strong><p>${noteReason(result.top[0])}</p></div><div class="scent-note-reason"><strong>${esc(noteName(result.heart[0]))}</strong><p>${noteReason(result.heart[0])}</p></div><div class="scent-note-reason"><strong>${esc(noteName(result.base[0]))}</strong><p>${noteReason(result.base[0])}</p></div>${balancing}</div><div class="scent-balance"><h4>${c().composition}</h4>${c().metrics.map((label,index)=>`<div class="scent-meter"><span>${label}</span><div class="scent-meter-track"><i style="width:${result.composition[index]}%"></i></div><b>${result.composition[index]}%</b></div>`).join('')}</div><div class="scent-astro-facts"><h4>${c().facts}</h4>${facts}</div><div class="scent-order"><h4>${c().orderTitle}</h4><p>${c().orderText}</p><div class="scent-order-profile"><label for="scentOrderAbout">${c().aboutLabel}</label><textarea id="scentOrderAbout" maxlength="900" placeholder="${esc(c().aboutPlaceholder)}"></textarea><small>${c().aboutHint}</small></div><div class="scent-order-buttons"><button type="button" class="scent-order-btn whatsapp" data-scent-order="whatsapp">◉ ${c().whatsapp}</button><button type="button" class="scent-order-btn email" data-scent-order="email">✉ ${c().email}</button></div><small class="scent-safety">${c().safety}</small></div></article>`;
   }
   window.renderFamilyScent=render;
-  document.addEventListener('DOMContentLoaded',()=>{window.CAStore.removeItem(LEGACY_STORE);try{const saved=JSON.parse(window.CAStore.getItem(STORE)||'null');const created=Date.parse(saved?.result?.createdAt||''),allowedMode=saved?.mode==='my'||saved?.mode==='parents',adultRoles=(saved?.result?.people||[]).every(person=>person.role==='self'||person.role==='partner');if(saved&&allowedMode&&adultRoles&&isStockResult(saved.result)&&Number.isFinite(created)&&Date.now()-created<=RETENTION_MS){state.mode=saved.mode;state.result=restoreResult(saved.result)}else if(saved){window.CAStore.removeItem(STORE)}}catch(_){window.CAStore.removeItem(STORE)}render()});
+  document.addEventListener('DOMContentLoaded',()=>{localStorage.removeItem(LEGACY_STORE);try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');const created=Date.parse(saved?.result?.createdAt||''),allowedMode=saved?.mode==='my'||saved?.mode==='parents',adultRoles=(saved?.result?.people||[]).every(person=>person.role==='self'||person.role==='partner');if(saved&&allowedMode&&adultRoles&&isStockResult(saved.result)&&Number.isFinite(created)&&Date.now()-created<=RETENTION_MS){state.mode=saved.mode;state.result=restoreResult(saved.result)}else if(saved){localStorage.removeItem(STORE)}}catch(_){localStorage.removeItem(STORE)}render()});
   const previousLanguage=window.changeLanguage;window.changeLanguage=function(language,event){previousLanguage(language,event);render()};
 })();

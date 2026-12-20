@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const localStorage = globalThis.CAStore || globalThis.localStorage;
 
   const PARENT_KEY = 'child_astrology_parent_confirmed_v1';
   const EXPORT_KEYS = [
@@ -24,10 +25,10 @@
   Object.assign(COPY.en,{summary:'Child profiles, calculations, notes and history stay only on this device. Coordinates are deleted immediately after calculation. Question history and Parent Scent expire after 90 days.',ai:'Responses are generated automatically on this device from fixed rules, without external AI. They do not replace a professional and do not diagnose.',export:'Download JSON',import:'Transfer data from JSON',readable:'Download readable copy',importConfirm:'Importing replaces profiles, notes and history already saved on this device. Analytics consent and the general 18+ confirmation are not transferred. Continue?',importSuccess:'Your data was transferred. The app will now refresh.',importError:'The data could not be transferred. Choose a JSON file downloaded from Child Astrology.',deleteWait:'Deleting…',deleteError:'Server account deletion could not be confirmed. Your data was kept; try again later or contact ellakristioglo@gmail.com.',parentText:'Only add data if you are a parent, legal guardian, or otherwise have a legal right to provide it.',parentCheck:'I am 18 or older and I am the parent/legal guardian or otherwise have legal authority.',childTitle:'Confirm your right to add this child',childText:'For every new profile, separately confirm that you have the right to provide this child’s data.',childCheck:'I confirm that I have the right to add this child’s data.',childPolicy:'How we protect children’s data',nickname:'Use a nickname — the child’s full name is not required.',policy:'Data protection summary',legal:'Privacy, Cookies and Terms'});
   Object.assign(COPY.nl,{summary:'Kinderprofielen, berekeningen, notities en geschiedenis blijven alleen op dit apparaat. Coördinaten worden direct na de berekening verwijderd. Vraaggeschiedenis en Parent Scent verlopen na 90 dagen.',ai:'Antwoorden worden automatisch op dit apparaat samengesteld met vaste regels, zonder externe AI. Ze vervangen geen deskundige en stellen geen diagnose.',export:'JSON downloaden',import:'Gegevens uit JSON overzetten',readable:'Leesbare kopie downloaden',importConfirm:'Importeren vervangt profielen, notities en geschiedenis die al op dit apparaat staan. Toestemming voor analyse en de algemene 18+-bevestiging worden niet overgezet. Doorgaan?',importSuccess:'De gegevens zijn overgezet. De app wordt nu vernieuwd.',importError:'De gegevens konden niet worden overgezet. Kies een JSON-bestand dat vanuit Child Astrology is gedownload.',deleteWait:'Verwijderen…',deleteError:'De verwijdering van het serveraccount kon niet worden bevestigd. Je gegevens zijn bewaard; probeer het later opnieuw of mail ellakristioglo@gmail.com.',parentText:'Voeg alleen gegevens toe als je ouder/wettelijke vertegenwoordiger bent of een ander wettelijk recht hebt om ze te verstrekken.',parentCheck:'Ik ben 18 jaar of ouder en ben ouder/wettelijke vertegenwoordiger of heb een andere wettelijke bevoegdheid.',childTitle:'Bevestig dat je dit kind mag toevoegen',childText:'Bevestig voor ieder nieuw profiel afzonderlijk dat je de gegevens van dit kind mag verstrekken.',childCheck:'Ik bevestig dat ik de gegevens van dit kind mag toevoegen.',childPolicy:'Hoe we kindgegevens beschermen',nickname:'Gebruik een bijnaam — de volledige naam van het kind is niet nodig.',policy:'Samenvatting gegevensbescherming',legal:'Privacy, Cookies en Voorwaarden'});
 
-  function language(){const value=window.CAStore.getItem('language')||window.currentLanguage||'nl';return COPY[value]?value:'nl'}
+  function language(){const value=localStorage.getItem('language')||window.currentLanguage||'nl';return COPY[value]?value:'nl'}
   function t(){return COPY[language()]}
   function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
-  function analyticsState(){return window.AppAnalytics?.getConsent?.()||window.CAStore.getItem('child_astrology_analytics_consent')||'unset'}
+  function analyticsState(){return window.AppAnalytics?.getConsent?.()||localStorage.getItem('child_astrology_analytics_consent')||'unset'}
   function render(){
     const root=document.getElementById('privacyControls');if(!root)return;
     const ui=t(),state=analyticsState();
@@ -44,7 +45,7 @@
   }
   function exportData(){
     const data={exportVersion:1,exportedAt:new Date().toISOString(),app:'Child Astrology',sourceOrigin:location.origin,data:{}};
-    EXPORT_KEYS.forEach((key)=>{const raw=window.CAStore.getItem(key);if(raw!==null){try{data.data[key]=JSON.parse(raw)}catch(_){data.data[key]=raw}}});
+    EXPORT_KEYS.forEach((key)=>{const raw=localStorage.getItem(key);if(raw!==null){try{data.data[key]=JSON.parse(raw)}catch(_){data.data[key]=raw}}});
     const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=document.createElement('a');
     link.href=URL.createObjectURL(blob);link.download=`child-astrology-data-${new Date().toISOString().slice(0,10)}.json`;link.click();window.setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
@@ -62,13 +63,13 @@
     const entries=EXPORT_KEYS.filter((key)=>Object.prototype.hasOwnProperty.call(payload.data,key)).map((key)=>[key,payload.data[key]]);
     if(!entries.length||entries.some(([key,value])=>!validBackupValue(key,value)))throw new Error('invalid-backup-data');
     if(confirmWrite&&!window.confirm(t().importConfirm))return false;
-    const previous=new Map(EXPORT_KEYS.map((key)=>[key,window.CAStore.getItem(key)]));
+    const previous=new Map(EXPORT_KEYS.map((key)=>[key,localStorage.getItem(key)]));
     try{
-      EXPORT_KEYS.forEach((key)=>window.CAStore.removeItem(key));
-      entries.forEach(([key,value])=>window.CAStore.setItem(key,storageValue(key,value)));
+      EXPORT_KEYS.forEach((key)=>localStorage.removeItem(key));
+      entries.forEach(([key,value])=>localStorage.setItem(key,storageValue(key,value)));
     }catch(error){
-      EXPORT_KEYS.forEach((key)=>window.CAStore.removeItem(key));
-      previous.forEach((value,key)=>{if(value!==null)window.CAStore.setItem(key,value)});
+      EXPORT_KEYS.forEach((key)=>localStorage.removeItem(key));
+      previous.forEach((value,key)=>{if(value!==null)localStorage.setItem(key,value)});
       throw error;
     }
     return true;
@@ -83,23 +84,23 @@
     }catch(_){window.alert(t().importError)}
   }
   function exportReadable(){
-    const sections=EXPORT_KEYS.map((key)=>{const raw=window.CAStore.getItem(key);if(raw===null)return'';let value=raw;try{value=JSON.stringify(JSON.parse(raw),null,2)}catch(_){}return `<section><h2>${escapeHtml(key)}</h2><pre>${escapeHtml(value)}</pre></section>`}).filter(Boolean).join('');
+    const sections=EXPORT_KEYS.map((key)=>{const raw=localStorage.getItem(key);if(raw===null)return'';let value=raw;try{value=JSON.stringify(JSON.parse(raw),null,2)}catch(_){}return `<section><h2>${escapeHtml(key)}</h2><pre>${escapeHtml(value)}</pre></section>`}).filter(Boolean).join('');
     const html=`<!doctype html><meta charset="utf-8"><title>Child Astrology data export</title><style>body{max-width:900px;margin:40px auto;padding:0 20px;font:16px/1.55 system-ui;color:#24213a}h1,h2{color:#4a2c7a}section{padding:16px 0;border-top:1px solid #ddd}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f3fa;padding:16px;border-radius:12px}</style><h1>Child Astrology — readable data export</h1><p>${new Date().toISOString()}</p>${sections||'<p>No saved app data.</p>'}`;
     const blob=new Blob([html],{type:'text/html'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`child-astrology-readable-${new Date().toISOString().slice(0,10)}.html`;link.click();window.setTimeout(()=>URL.revokeObjectURL(link.href),1000);
   }
-  function clearChat(){if(!window.confirm(t().confirmChat))return;window.CAStore.removeItem('childAstrologyConsultationHistory');document.dispatchEvent(new Event('app:privacy-data-changed'));render()}
+  function clearChat(){if(!window.confirm(t().confirmChat))return;localStorage.removeItem('childAstrologyConsultationHistory');document.dispatchEvent(new Event('app:privacy-data-changed'));render()}
   function clearAll(event){
     if(!window.confirm(t().confirmAll))return;
     const button=event?.currentTarget,previousText=button?.textContent;
     if(button){button.disabled=true;button.textContent=t().deleteWait}
-    const done=()=>{window.AppAnalytics?.setConsent?.(false);APP_KEYS.forEach((key)=>window.CAStore.removeItem(key));location.reload()};
+    const done=()=>{window.AppAnalytics?.setConsent?.(false);APP_KEYS.forEach((key)=>localStorage.removeItem(key));location.reload()};
     const failed=(error)=>{console.error('[privacy-controls] account deletion failed',error);if(button){button.disabled=false;button.textContent=previousText}window.alert(t().deleteError)};
     if(window.CAAuth&&typeof window.CAAuth.deleteAccount==='function'){
       Promise.resolve(window.CAAuth.deleteAccount()).then(done).catch(failed);
     }else{done()}
   }
   function parentGate(next){
-    const adultConfirmed=Boolean(window.CAStore.getItem(PARENT_KEY));
+    const adultConfirmed=Boolean(localStorage.getItem(PARENT_KEY));
     document.querySelector('.parent-consent-modal')?.remove();const ui=t(),modal=document.createElement('div');modal.className='parent-consent-modal';
     const title=adultConfirmed?ui.childTitle:ui.parentTitle,text=adultConfirmed?ui.childText:ui.parentText,checkText=adultConfirmed?ui.childCheck:ui.parentCheck;
     modal.innerHTML=`<div class="parent-consent-overlay"><div class="parent-consent-dialog" role="dialog" aria-modal="true" aria-labelledby="parentConsentTitle"><button type="button" class="parent-consent-close" aria-label="${escapeHtml(ui.cancel)}">×</button><h2 id="parentConsentTitle">${escapeHtml(title)}</h2><p>${escapeHtml(text)}</p><p class="parent-consent-tip">${escapeHtml(ui.nickname)}</p><a class="parent-consent-policy-link" href="legal.html?lang=${language()}&doc=privacy" target="_blank" rel="noopener">${escapeHtml(ui.childPolicy)} →</a><label><input type="checkbox"> <span>${escapeHtml(checkText)}</span></label><div class="parent-consent-buttons"><button type="button" data-parent="cancel">${escapeHtml(ui.cancel)}</button><button type="button" data-parent="continue" disabled>${escapeHtml(ui.continue)}</button></div></div></div>`;
@@ -108,7 +109,7 @@
     check.addEventListener('change',()=>{continueButton.disabled=!check.checked});
     modal.querySelector('.parent-consent-close').addEventListener('click',close);modal.querySelector('[data-parent="cancel"]').addEventListener('click',close);
     modal.addEventListener('keydown',(event)=>{if(event.key==='Escape')close()});
-    continueButton.addEventListener('click',()=>{const confirmedAt=new Date().toISOString(),version='2026-08-27';if(!adultConfirmed)window.CAStore.setItem(PARENT_KEY,JSON.stringify({confirmedAt,adult:true,authority:true,version}));close();next({confirmedAt,version})});document.body.appendChild(modal);releaseFocus=window.AppModalFocus?.activate(modal,'.parent-consent-close')||releaseFocus;
+    continueButton.addEventListener('click',()=>{const confirmedAt=new Date().toISOString(),version='2026-08-27';if(!adultConfirmed)localStorage.setItem(PARENT_KEY,JSON.stringify({confirmedAt,adult:true,authority:true,version}));close();next({confirmedAt,version})});document.body.appendChild(modal);releaseFocus=window.AppModalFocus?.activate(modal,'.parent-consent-close')||releaseFocus;
   }
   function wrapAddChild(){const original=window.addChild;if(typeof original!=='function'||original.__privacyWrapped)return;const wrapped=function(){parentGate((authorityEvidence)=>original(authorityEvidence))};wrapped.__privacyWrapped=true;window.addChild=wrapped}
   const previousChangeLanguage=window.changeLanguage;

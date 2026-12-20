@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  const localStorage = globalThis.CAStore || globalThis.localStorage;
 
   const VERSION = '20260826f';
   const CALCULATION_VERSION = 'placidus-topocentric-retrograde-20260826-4';
@@ -340,7 +341,7 @@
       if (!stored) return;
       delete stored.latitude;
       delete stored.longitude;
-      window.CAStore.setItem('children', JSON.stringify(list));
+      localStorage.setItem('children', JSON.stringify(list));
     };
     if (!force && child.natalChart?.calculationVersion === CALCULATION_VERSION) {
       persistWithoutCoordinates();

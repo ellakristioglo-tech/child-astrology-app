@@ -138,3 +138,14 @@ body:has(.vera-shell):not(:has(#home.active)){padding:0!important;margin:0!impor
 #ve-account button:disabled{opacity:.6}
 #ve-account output{font-size:14px;color:var(--gold)}
 #ve-account output:empty{display:none}
+
+body.ca-auth-open,body.launch-gate-open{touch-action:auto}
+body #auth-gate .ag-step{overflow-y:auto;overscroll-behavior:contain}
+body #auth-gate .ag-step>*{flex-shrink:0}
+body #auth-gate .ag-input input{font-size:16px}
+body #auth-gate .ag-otp{width:100%}
+body #auth-gate #ve-otp{width:100%;max-width:310px;letter-spacing:.18em;padding:0 10px}
+body #auth-gate .ag-cta{margin-top:24px;min-height:52px;background:#efd59f;color:#06111f;box-shadow:none}
+body #auth-gate .ag-mail{overflow-wrap:anywhere;max-width:100%}
+body #auth-gate .ag-mid{gap:12px}
+body #auth-gate .ag-codehint{color:#d2dbee;font-size:14px}

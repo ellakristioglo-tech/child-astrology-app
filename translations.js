@@ -12,10 +12,20 @@ if (typeof window !== "undefined" && window.document) window.CAStore = (() => {
     // Never assign old, unidentified device data to a new login.
     localStorage.setItem(legacy, uid && localStorage.getItem('ca_authed') === '1' ? uid : '-');
   }
-  const prefix = uid && uid === localStorage.getItem(legacy) ? '' : 've:' + (uid || 'locked') + ':';
+  const scope = id => id && id === localStorage.getItem(legacy) ? '' : 've:' + (id || 'locked') + ':';
+  let prefix = scope(uid);
   const key = name => personal.has(name) ? prefix + name : name;
   return Object.freeze({
-    uid,
+    get uid(){ return uid; },
+    activate(id) {
+      // Only a new, empty workspace can be attached without rebuilding views.
+      if (uid || !id || JSON.parse(localStorage.getItem(sessionKey) || 'null')?.user?.id !== id) return false;
+      const next = scope(id);
+      if ([...personal].some(k => localStorage.getItem(next+k) !== null || localStorage.getItem(prefix+k) !== null)) return false;
+      uid = id;
+      prefix = next;
+      return true;
+    },
     getItem: name => localStorage.getItem(key(name)),
     setItem: (name,value) => localStorage.setItem(key(name),value),
     removeItem: name => localStorage.removeItem(key(name)),

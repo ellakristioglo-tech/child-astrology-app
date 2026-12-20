@@ -87,6 +87,13 @@ const extra=R(`
 Советы|Tips|Tips|Поради
 Настройки и конфиденциальность|Instellingen en privacy|Settings and privacy|Налаштування й конфіденційність`)
 extra.forEach((name,i)=>{const b=document.createElement('button');b.dataset.tool=i+3;b.innerHTML=icon(i===0?3:1)+'<span>'+name+'</span>›';menuBox.insertBefore(b,menuBox.querySelector('details'))})
+const profileButton = menuBox.querySelector('[data-tool="9"]')
+profileButton.querySelector('span').textContent=T('Мой профиль|Mijn profiel|My profile|Мій профіль')
+const profileInfo=document.createElement('small')
+profileInfo.textContent=T('Email, настройки и конфиденциальность|E-mail, instellingen en privacy|Email, settings and privacy|Email, налаштування й конфіденційність')
+profileButton.querySelector('span').append(profileInfo)
+profileButton.querySelector('path').setAttribute('d','M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0')
+menuBox.querySelector('h2').after(profileButton)
 function openSection(index){window.parent.postMessage({eluna:'section',code:routes[index]},location.origin)}
 menuBox.querySelectorAll('button[data-tool]').forEach(b=>b.onclick=()=>openSection(+b.dataset.tool))
 document.addEventListener('click',e=>{

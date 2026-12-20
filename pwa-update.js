@@ -5,11 +5,7 @@
     const IS_DEPLOYED_BUILD = !CURRENT_BUILD.startsWith('__APP_');
     const CHECK_INTERVAL_MS = 30 * 1000;
     let checkInProgress = false;
-    let reloadStarted = false;
     let registration = null;
-    const hadControllerAtStartup = Boolean(
-        'serviceWorker' in navigator && navigator.serviceWorker.controller
-    );
 
     function loadCurrentSupportCenter() {
         const existing = document.querySelector('script[data-support-center-loader]');
@@ -19,12 +15,6 @@
         script.async = false;
         script.dataset.supportCenterLoader = '1';
         document.body.appendChild(script);
-    }
-
-    function reloadOnce() {
-        if (reloadStarted) return;
-        reloadStarted = true;
-        window.location.reload();
     }
 
     async function readPublishedVersion() {
@@ -40,7 +30,7 @@
     }
 
     async function checkForUpdate() {
-        if (!IS_DEPLOYED_BUILD || checkInProgress || reloadStarted || !navigator.onLine) return;
+        if (!IS_DEPLOYED_BUILD || checkInProgress || !navigator.onLine) return;
         checkInProgress = true;
         try {
             const publishedVersion = await readPublishedVersion();
@@ -48,7 +38,8 @@
             if (registration) {
                 await registration.update().catch(function ignoreUpdateError() {});
             }
-            reloadOnce();
+            // Network-first navigation gets the new build on the next launch.
+            // Never interrupt a login or unsaved form in an already open tab.
         } catch (error) {
         } finally {
             checkInProgress = false;
@@ -68,12 +59,6 @@
     }
 
     loadCurrentSupportCenter();
-
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('controllerchange', function onControllerChange() {
-            if (hadControllerAtStartup) reloadOnce();
-        });
-    }
 
     window.addEventListener('load', function onLoad() {
         registerServiceWorker().finally(checkForUpdate);

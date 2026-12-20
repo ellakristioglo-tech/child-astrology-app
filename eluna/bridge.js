@@ -15,14 +15,18 @@
     if (loadedLanguage === code()) return;
     loadedLanguage = code();
     home.classList.remove('vera-ready');
-    frame.src = 'eluna/index.html?ui=3&lang=' + encodeURIComponent(loadedLanguage) + nextHash;
+    frame.src = 'eluna/index.html?ui=4&lang=' + encodeURIComponent(loadedLanguage) + nextHash;
     nextHash = '';
     if (!frame.isConnected) home.prepend(frame);
   }
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow || !frame.isConnected || !window.CAAuth?.isAuthed()) return;
     const message = event.data || {};
-    if (message.eluna === 'ready') { home.classList.add('vera-ready'); installNavigation(); }
+    if (message.eluna === 'ready') {
+      installNavigation();
+      home.classList.add('vera-ready');
+      requestAnimationFrame(() => document.body.classList.add('vera-mounted'));
+    }
     if (!home.classList.contains('active') || document.querySelector('.launch-gate, #auth-gate:not([hidden])')) return;
     if (message.eluna === 'section' && sections.has(message.code)) {
       if (message.code === 'methods-hub') window.openMethodsHub();

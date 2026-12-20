@@ -26,7 +26,7 @@
       sub:'Maak een profiel voor je kind en ontdek de geboortehoroscoop, karaktereigenschappen, emoties en talenten.',
       emailPh:'Je e-mailadres', continue:'Doorgaan',
       codeH1:'Controleer je e-mail', sentTo:'We hebben een e-mail gestuurd naar',
-      codeHint:'Open de link in de e-mail — of vul de 6-cijferige code hieronder in.',
+      codeHint:'Open de link in de e-mail — of vul de volledige code in en tik op Bevestigen.',
       noMail:'Geen e-mail ontvangen?', resend:'Opnieuw versturen', verify:'Bevestigen',
       errEmail:'Vul een geldig e-mailadres in', errCode:'Code onjuist — probeer het opnieuw',
       errSend:'Versturen mislukt — probeer het later opnieuw', sending:'Versturen…', checking:'Controleren…'
@@ -36,7 +36,7 @@
       sub:'Создайте профиль ребёнка и откройте его натальную карту, особенности характера, эмоций и потенциала.',
       emailPh:'Ваш e-mail', continue:'Продолжить',
       codeH1:'Проверьте почту', sentTo:'Мы отправили письмо на',
-      codeHint:'Откройте ссылку из письма — или введите 6-значный код ниже.',
+      codeHint:'Откройте ссылку из письма — или введите код целиком и нажмите «Подтвердить».',
       noMail:'Не получили письмо?', resend:'Отправить ещё раз', verify:'Подтвердить',
       errEmail:'Введите корректный e-mail', errCode:'Код неверный — попробуйте ещё раз',
       errSend:'Не удалось отправить — попробуйте позже', sending:'Отправляем…', checking:'Проверяем…'
@@ -46,7 +46,7 @@
       sub:'Створіть профіль дитини й відкрийте її натальну карту, особливості характеру, емоцій і потенціалу.',
       emailPh:'Ваш e-mail', continue:'Продовжити',
       codeH1:'Перевірте пошту', sentTo:'Ми надіслали лист на',
-      codeHint:'Відкрийте посилання з листа — або введіть 6-значний код нижче.',
+      codeHint:'Відкрийте посилання з листа — або введіть повний код і натисніть «Підтвердити».',
       noMail:'Не отримали лист?', resend:'Надіслати ще раз', verify:'Підтвердити',
       errEmail:'Введіть коректний e-mail', errCode:'Код невірний — спробуйте ще раз',
       errSend:'Не вдалося надіслати — спробуйте пізніше', sending:'Надсилаємо…', checking:'Перевіряємо…'
@@ -56,7 +56,7 @@
       sub:'Create your child’s profile and discover their birth chart, character traits, emotions and potential.',
       emailPh:'Your e-mail', continue:'Continue',
       codeH1:'Check your e-mail', sentTo:'We’ve sent an e-mail to',
-      codeHint:'Open the link in the e-mail — or enter the 6-digit code below.',
+      codeHint:'Open the link in the e-mail — or enter the full code and tap Confirm.',
       noMail:'Didn’t get the e-mail?', resend:'Resend', verify:'Confirm',
       errEmail:'Enter a valid e-mail', errCode:'Wrong code — try again',
       errSend:'Could not send — try again later', sending:'Sending…', checking:'Checking…'
@@ -126,15 +126,10 @@
         '</svg></span>' +
         '<h1 class="ag-h1" data-i18n="codeH1"></h1>' +
         '<p class="ag-body"><span data-i18n="sentTo"></span><br><span class="ag-mail" id="agMailEcho"></span></p>' +
-        '<p class="ag-codehint" data-i18n="codeHint"></p>' +
+        '<p id="ve-hint" class="ag-codehint" data-i18n="codeHint"></p>' +
         '<div class="ag-otp" id="agOtp">' +
-          '<input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="0">' +
-          '<input type="text" inputmode="numeric" maxlength="6" placeholder="0">' +
-          '<input type="text" inputmode="numeric" maxlength="6" placeholder="0">' +
-          '<input type="text" inputmode="numeric" maxlength="6" placeholder="0">' +
-          '<input type="text" inputmode="numeric" maxlength="6" placeholder="0">' +
-          '<input type="text" inputmode="numeric" maxlength="6" placeholder="0">' +
-        '</div>' +
+          '<input id="ve-otp" type="text" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="done" maxlength="24" aria-labelledby="ve-hint" aria-describedby="agCodeErr">' +
+        '</div>'  +
         '<p class="ag-err" id="agCodeErr" role="alert"></p>' +
         '<div class="ag-resend"><span data-i18n="noMail"></span><button id="agResend" type="button" data-i18n="resend"></button></div>' +
       '</div>' +
@@ -274,12 +269,13 @@
 
   function openGate() {
     if (account) { finishAuth(); return; }
+    if (checking && !gate.hidden) return;
     if (!gate.hidden) return;
     gate.hidden = false;
     document.body.classList.add('ca-auth-open');
     setApplicationBlocked(true);
     showStep('email');
-    setTimeout(function () { try { emailInput.focus(); } catch (e) {} }, 50);
+
   }
   var sessionWatch = null;
   function finishAuth() {
@@ -305,8 +301,9 @@
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
 
   function sendCode() {
+    if (continueBtn.disabled || verifyBtn.disabled) return;
     var email = emailInput.value.trim().toLowerCase();
-    var err = q('#agEmailErr');
+    var err = q(stepCode.hidden ? '#agEmailErr' : '#agCodeErr');
     err.textContent = '';
     if (!validEmail(email)) { err.textContent = tr('errEmail'); emailInput.focus(); return; }
     currentEmail = email;
@@ -319,7 +316,7 @@
 
     var fail = function (e) {
       continueBtn.disabled = false; continueBtn.textContent = words()[8];
-      err.textContent = tr('errSend'); if (e) console.error('[auth-gate]', e);
+      err.textContent = authError(e,'errSend');
     };
 
     continueBtn.disabled = true; continueBtn.textContent = tr('sending');
@@ -330,78 +327,52 @@
       .catch(fail);
   }
 
-  function codeValue() { return otpInputs.map(function (i) { return i.value; }).join(''); }
-  function firstEmpty() { for (var i = 0; i < otpInputs.length; i++) { if (!otpInputs[i].value) return otpInputs[i]; } return otpInputs[5]; }
   function clearOtp() {
-    otpInputs.forEach(function (i) { i.value = ''; });
-    q('#agOtp').classList.remove('err', 'ok');
+    otpInputs[0].value = '';
+    verifyBtn.disabled = false;
+    verifyBtn.textContent = tr('verify');
     q('#agCodeErr').textContent = '';
   }
-
-  function verifyCode() {
-    var code = codeValue();
-    var err = q('#agCodeErr');
-    if (code.length < 6) { try { firstEmpty().focus(); } catch (e) {} return; }
-    err.textContent = '';
-    verifyBtn.disabled = true; verifyBtn.textContent = tr('checking');
-
-    var ok = function () {
-      verifyBtn.textContent = tr('verify');
-      q('#agOtp').classList.add('ok');
-      setTimeout(checkSession, 450);
-    };
-    var bad = function (e) {
-      verifyBtn.disabled = false; verifyBtn.textContent = tr('verify');
-      var box = q('#agOtp'); box.classList.add('err');
-      if (e) console.error('[auth-gate]', e);
-      setTimeout(function () {
-        box.classList.remove('err', 'ok');
-        otpInputs.forEach(function (i) { i.value = ''; });
-        err.textContent = tr('errCode');   // keep the message visible after clearing the digits
-        try { otpInputs[0].focus(); } catch (x) {}
-      }, 450);
-    };
-
-    var c = client();
-    if (!c) { bad(new Error('Supabase authentication is not configured')); return; }
-    c.auth.verifyOtp({ email: currentEmail, token: code, type: 'email' })
-      .then(function (r) { r && r.error ? bad(r.error) : ok(); })
-      .catch(bad);
+  function authError(error, fallback) {
+    if (error?.status === 429 || /rate_limit/.test(error?.code || ''))
+      return {ru:'Слишком много запросов. Подождите и повторите позже.',ua:'Забагато запитів. Спробуйте пізніше.',en:'Too many requests. Please try again later.',nl:'Te veel verzoeken. Probeer het later opnieuw.'}[lang];
+    if (error?.name === 'AuthRetryableFetchError' || error?.name === 'TypeError')
+      return {ru:'Проверьте интернет и повторите попытку.',ua:'Перевірте інтернет і спробуйте ще раз.',en:'Check your connection and try again.',nl:'Controleer je verbinding en probeer opnieuw.'}[lang];
+    return tr(fallback);
   }
-
+  async function verifyCode() {
+    if (verifyBtn.disabled || leaving || opened) return;
+    var code = otpInputs[0].value.replace(/\s/g,'');
+    var err = q('#agCodeErr');
+    if (!/^\d{6,10}$/.test(code)) { err.textContent = tr('errCode'); otpInputs[0].focus(); return; }
+    err.textContent = '';
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = tr('checking');
+    q('#agBack').disabled = true;
+    var c = client();
+    try {
+      var result = await c.auth.verifyOtp({ email: currentEmail, token: code, type: 'email' });
+      if (result.error || !result.data?.session) throw result.error || Error();
+      if (checking) await checking;
+      if (!opened && !leaving) await checkSession();
+      if (!opened && !leaving) err.textContent = tr('errSend');
+    } catch (e) {
+      err.textContent = authError(e,'errCode');
+      otpInputs[0].select();
+    } finally {
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = tr('verify');
+      q('#agBack').disabled = false;
+    }
+  }
   function wireOtp() {
-    otpInputs.forEach(function (input, idx) {
-      input.addEventListener('input', function () {
-        q('#agCodeErr').textContent = '';
-        q('#agOtp').classList.remove('err', 'ok');
-        var digits = input.value.replace(/\D/g, '');
-        if (digits.length > 1) {
-          // iOS "one-time-code" autofill drops the whole code into one field;
-          // a full-length code fills from the start, a shorter run from here.
-          var start = digits.length >= otpInputs.length ? 0 : idx;
-          otpInputs.forEach(function (b, k) {
-            if (k >= start && k < start + digits.length) b.value = digits[k - start];
-          });
-          try { otpInputs[Math.min(start + digits.length, otpInputs.length) - 1].focus(); } catch (e) {}
-        } else {
-          input.value = digits;
-          if (digits && idx < otpInputs.length - 1) otpInputs[idx + 1].focus();
-        }
-        if (codeValue().length === 6) verifyCode();
-      });
-      input.addEventListener('keydown', function (e) {
-        if (e.key === 'Backspace' && !input.value && idx > 0) { otpInputs[idx - 1].focus(); otpInputs[idx - 1].value = ''; e.preventDefault(); }
-        else if (e.key === 'ArrowLeft' && idx > 0) otpInputs[idx - 1].focus();
-        else if (e.key === 'ArrowRight' && idx < 5) otpInputs[idx + 1].focus();
-      });
-      input.addEventListener('paste', function (e) {
-        e.preventDefault();
-        var raw = (e.clipboardData || window.clipboardData).getData('text') || '';
-        var digits = raw.replace(/\D/g, '').slice(0, 6).split('');
-        digits.forEach(function (d, i) { if (otpInputs[i]) otpInputs[i].value = d; });
-        try { (otpInputs[digits.length] || otpInputs[5]).focus(); } catch (x) {}
-        if (codeValue().length === 6) verifyCode();
-      });
+    var input = otpInputs[0];
+    input.addEventListener('input', function(){
+      q('#agCodeErr').textContent = '';
+      input.value = input.value.replace(/[\s-]/g,'');
+    });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') { e.preventDefault(); verifyCode(); }
     });
   }
 
@@ -416,7 +387,7 @@
     stepEmail = q('.ag-step[data-step="email"]');
     stepCode = q('.ag-step[data-step="code"]');
     emailInput = q('#agEmail');
-    otpInputs = qa('#agOtp input');
+    otpInputs = [q('#ve-otp')];
     resendBtn = q('#agResend');
     verifyBtn = q('#agVerify');
     continueBtn = q('#agContinue');
@@ -435,7 +406,7 @@
     q('#agBack').addEventListener('click', function () { showStep('email'); try { emailInput.focus(); } catch (e) {} });
     resendBtn.addEventListener('click', function () {
       resendBtn.disabled = true;
-      setTimeout(function () { resendBtn.disabled = false; }, 20000);
+      setTimeout(function () { resendBtn.disabled = false; }, 60000);
       sendCode();
     });
 
@@ -474,10 +445,11 @@
         var user = response.data?.user;
         if (response.error || !user?.id || !user.email || !user.email_confirmed_at) {
           if (account && response.error?.status === 401) lockAndReload();
+          if (!account) q(stepCode.hidden ? '#agEmailErr' : '#agCodeErr').textContent = authError(response.error,'errSend');
           return;
         }
         if (leaving || deleting) return;
-        if (user.id !== window.CAStore.uid) {
+        if (user.id !== window.CAStore.uid && !window.CAStore.activate(user.id)) {
           if (window.CAStore.uid) safeDel(PARENT_KEY);
           // Recreate all in-memory views under the correct storage namespace.
           if (JSON.parse(safeGet('sb-hcxwzsvicihnkmlrsftv-auth-token') || 'null')?.user?.id !== user.id) return;
@@ -525,6 +497,7 @@
     build();
     document.addEventListener("app:language-changed", showProfile);
     initSession();
+    setTimeout(function(){ if (!account && !leaving && complianceAccepted() && !complianceGateVisible()) openGate(); }, 9000);
     if (maybeShow()) return;
     var tries = 0;
     var poll = setInterval(function () {

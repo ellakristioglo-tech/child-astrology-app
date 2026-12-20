@@ -8,13 +8,16 @@
     <meta name="theme-color" content="#060f1e">
     <link rel="preload" href="eluna/Vera-Eluna-Rays.png" as="image">
     <style>
-      html { background:#060f1e }
+      html, body { background:#060f1e }
+      body:not(.vera-mounted) {background:#060f1e!important;overflow:hidden}
+      body:not(.vera-mounted) :is(.sidebar,.mobile-bottom-nav,.main-toolbar){display:none!important}
       #vera-start { position:fixed;inset:0;z-index:15000;background:#060f1e;display:grid;place-content:center;justify-items:center;gap:18px }
-      #vera-start img { width:min(56vw,216px);height:auto;filter:invert(1) hue-rotate(180deg) brightness(1.4) }
+      @keyframes reveal-brand { to {opacity:1} }
+      #vera-start img {opacity:0;animation:reveal-brand .18s .45s forwards; width:min(56vw,216px);height:auto;filter:invert(1) hue-rotate(180deg) brightness(1.4) }
       #vera-start a { color:#efdaaa;font:16px system-ui;visibility:hidden;animation:vera-retry 0s 12s forwards }
       @keyframes vera-retry { to {visibility:visible} }
-      body:not(:has(#home.vera-ready,.section.active:not(#home))) > :is(.app,.mobile-bottom-nav) {visibility:hidden!important}
-      body:has(#home.vera-ready,.section.active:not(#home)) #vera-start {display:none}
+      body:not(.vera-mounted) > :is(.app,.mobile-bottom-nav) {visibility:hidden!important}
+      body.vera-mounted #vera-start {display:none}
       body:is(.ca-auth-open,.launch-gate-open) #vera-start a {display:none}
     </style>
     <meta name="referrer" content="no-referrer">

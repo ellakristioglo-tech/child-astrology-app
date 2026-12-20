@@ -99,3 +99,32 @@ body:has(.vera-shell):not(:has(#home.active)){padding:0!important;margin:0!impor
 .vera-shell .section.active .step-title{font:23px Georgia,serif}
 .vera-shell .section.active :is(.support-hero,.support-card,.support-notice){background:var(--panel)!important;border:var(--rim)!important;box-shadow:none!important;color:var(--ink)!important}
 .vera-shell .section.active :is(.support-hero,.support-card,.support-notice) :is(h2,h3,p,label,summary){color:var(--soft)!important}
+
+/* Settings and data controls share the space above the dock. */
+.vera-shell #settings :is(.settings-group,.analytics-card,.install-guide){
+ margin:0 0 16px!important;padding:clamp(15px,4vw,24px)!important;
+ background:var(--panel)!important;border:var(--rim)!important;border-radius:20px;box-shadow:none;
+ overflow-wrap:anywhere;line-height:1.55;min-width:0
+}
+.vera-shell #settings :is(.settings-group,.analytics-card) h3{
+ color:var(--gold)!important;font:normal 22px/1.2 Georgia,serif;margin:0 0 12px!important
+}
+.vera-shell #settings :is(.settings-group,.analytics-card) p,.vera-shell #settings .launch-release{color:var(--soft)!important;font-size:15px;line-height:1.55}
+.vera-shell #settings .language-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+.vera-shell #settings :is(.lang-btn,.privacy-card button,.analytics-manage){
+ background:#10233b;color:var(--ink);border:1px solid #43546b;border-radius:13px;
+ min-width:0;min-height:44px;padding:10px 6px;margin:0;font:500 15px/1.4 system-ui;
+ white-space:normal;box-shadow:none;cursor:pointer;width:100%
+}
+.vera-shell #settings .lang-btn.active{background:var(--gold)!important;color:#071526!important}
+.vera-shell #settings .privacy-card details{padding:12px 14px;border:var(--rim);background:#091729}
+.vera-shell #settings .privacy-card :is(summary,.privacy-legal-link,a){color:var(--gold);font:500 15px/1.5 system-ui}
+.vera-shell #settings .privacy-consent-row{background:#07152699;margin:16px 0;padding:14px;min-width:0}
+.vera-shell #settings .privacy-consent-row>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vera-shell #settings .privacy-status{max-width:100%;white-space:normal}
+.vera-shell #settings .privacy-status:not(.granted):not(.denied){color:#23354a;background:#d3dfee}
+.vera-shell #settings .privacy-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+.vera-shell #settings .privacy-card button.danger{color:#ffbabb;background:#381f2d;border-color:#82434c;margin-top:8px}
+.vera-shell #settings .about-bio:before{filter:invert(1) hue-rotate(180deg) brightness(1.4)}
+.vera-shell #settings .analytics-symbol{background:#0b1c31;color:var(--gold)}
+.vera-shell #settings .analytics-manage{color:var(--gold)}

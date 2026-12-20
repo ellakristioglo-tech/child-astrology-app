@@ -340,7 +340,7 @@
       if (!stored) return;
       delete stored.latitude;
       delete stored.longitude;
-      localStorage.setItem('children', JSON.stringify(list));
+      window.CAStore.setItem('children', JSON.stringify(list));
     };
     if (!force && child.natalChart?.calculationVersion === CALCULATION_VERSION) {
       persistWithoutCoordinates();

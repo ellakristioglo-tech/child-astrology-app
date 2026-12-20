@@ -154,6 +154,71 @@
   }
 
   var gate, stepEmail, stepCode, emailInput, otpInputs, resendBtn, verifyBtn, continueBtn, mailEcho;
+  var opened = false, account = null, checking = null, deleting = false, leaving = false;
+  var profileText = {
+    ru:['Мой профиль','Ваше имя или псевдоним','Сохранить профиль','Выйти на этом устройстве','В аккаунте хранятся email, имя и сохранённый язык. Данные детей и заметки остаются на этом устройстве.','Профиль сохранён','Не удалось сохранить. Проверьте подключение и повторите.','Не удалось выйти. Попробуйте ещё раз.','Войти по email','Проверяем вход…'],
+    ua:['Мій профіль','Ваше ім’я або псевдонім','Зберегти профіль','Вийти на цьому пристрої','В акаунті зберігаються email, ім’я та обрана мова. Дані дітей і нотатки залишаються на цьому пристрої.','Профіль збережено','Не вдалося зберегти. Перевірте з’єднання.','Не вдалося вийти. Спробуйте ще раз.','Увійти через email','Перевіряємо вхід…'],
+    nl:['Mijn profiel','Naam of bijnaam','Profiel opslaan','Uitloggen op dit apparaat','Je account bewaart je e-mailadres, naam en opgeslagen taal. Kinderprofielen en notities blijven op dit apparaat.','Profiel opgeslagen','Opslaan mislukt. Controleer je verbinding.','Uitloggen mislukt. Probeer opnieuw.','Inloggen met e-mail','Aanmelding controleren…'],
+    en:['My profile','Name or nickname','Save profile','Sign out on this device','Your account stores your email, name and saved language. Child profiles and notes stay on this device.','Profile saved','Could not save. Check your connection and retry.','Could not sign out. Try again.','Sign in with email','Checking sign-in…']
+  };
+  function words(){ return profileText[detectLang()] || profileText.nl; }
+  function showProfile() {
+    var card = document.querySelector('#settings > .card');
+    if (!card || !account) return;
+    var panel = document.getElementById('ve-account');
+    if (!panel) {
+      panel = document.createElement('form');
+      panel.id = 've-account';
+      panel.className = 'settings-group';
+      panel.innerHTML = '<h3></h3><bdi dir="auto"></bdi><label for="ve-name"></label><input id="ve-name" type="text" autocomplete="nickname" maxlength="60"><p></p><button class="save" type="submit"></button><button type="button" class="logout"></button><output role="status"></output>';
+      card.querySelector('.card-title').after(panel);
+      var field = panel.querySelector('input');
+      var stored = account.user_metadata?.vera_name;
+      field.value = typeof stored === 'string' ? stored.slice(0,60) : '';
+      var save = panel.querySelector('.save'), logout = panel.querySelector('.logout'), status = panel.querySelector('output');
+      field.oninput = function(){ status.textContent = ''; };
+      panel.onsubmit = async function(event) {
+        event.preventDefault();
+        if (!account || save.disabled) return;
+        save.disabled = logout.disabled = true;
+        status.textContent = '…';
+        try {
+          var name = field.value.trim(), language = detectLang();
+          var result = await client().auth.updateUser({data:{vera_name:name,vera_language:language}});
+          if (result.error || result.data?.user?.id !== account.id) throw Error();
+          account = result.data.user;
+          status.textContent = words()[5];
+        } catch (_) { status.textContent = words()[6]; }
+        finally { save.disabled = logout.disabled = false; }
+      };
+      logout.onclick = async function(){
+        save.disabled = logout.disabled = true;
+        try { await signOut(); }
+        catch (_) { status.textContent = words()[7]; save.disabled = logout.disabled = false; }
+      };
+    }
+    var t = words();
+    panel.querySelector('h3').textContent = t[0];
+    panel.querySelector('bdi').textContent = account.email;
+    panel.querySelector('label').textContent = t[1];
+    panel.querySelector('.save').textContent = t[2];
+    panel.querySelector('.logout').textContent = t[3];
+    panel.querySelector('p').textContent = t[4];
+    panel.querySelector('output').textContent = '';
+  }
+  function lockAndReload() {
+    if (leaving) return;
+    leaving = true;
+    account = null;
+    safeDel(AUTHED_KEY);
+    document.querySelector('.app').style.display = 'none';
+    location.reload();
+  }
+  async function signOut(){
+    var result = await client().auth.signOut({scope:'local'});
+    if (result.error) throw result.error;
+    lockAndReload();
+  }
   var currentEmail = '';
   var lang = DEFAULT_LANG;
 
@@ -173,7 +238,7 @@
 
   function applyI18n(forcedLang) {
     lang = LANGS.indexOf(forcedLang) >= 0 ? forcedLang : detectLang();
-    qa('[data-i18n]').forEach(function (el) { el.textContent = tr(el.getAttribute('data-i18n')); });
+    qa('[data-i18n]').forEach(function (el) { el.textContent = el.id === 'agContinue' ? words()[8] : tr(el.getAttribute('data-i18n')); });
     if (emailInput) emailInput.setAttribute('placeholder', tr('emailPh'));
     qa('[data-auth-lang]').forEach(function (button) {
       var active = button.getAttribute('data-auth-lang') === lang;
@@ -208,6 +273,7 @@
   }
 
   function openGate() {
+    if (account) { finishAuth(); return; }
     if (!gate.hidden) return;
     gate.hidden = false;
     document.body.classList.add('ca-auth-open');
@@ -217,7 +283,9 @@
   }
   var sessionWatch = null;
   function finishAuth() {
-    if (gate.hidden && safeGet(AUTHED_KEY) === '1') return;
+    if (!account || !complianceAccepted() || complianceGateVisible()) return;
+    if (opened) { gate.hidden = true; return; }
+    opened = true;
     if (sessionWatch) { clearInterval(sessionWatch); sessionWatch = null; }
     gate.hidden = true;
     document.body.classList.remove('ca-auth-open');
@@ -246,11 +314,11 @@
 
     var proceed = function () {
       clearOtp(); showStep('code');
-      continueBtn.disabled = false; continueBtn.textContent = tr('continue');
+      continueBtn.disabled = false; continueBtn.textContent = words()[8];
     };
 
     var fail = function (e) {
-      continueBtn.disabled = false; continueBtn.textContent = tr('continue');
+      continueBtn.disabled = false; continueBtn.textContent = words()[8];
       err.textContent = tr('errSend'); if (e) console.error('[auth-gate]', e);
     };
 
@@ -280,7 +348,7 @@
     var ok = function () {
       verifyBtn.textContent = tr('verify');
       q('#agOtp').classList.add('ok');
-      setTimeout(finishAuth, 450);
+      setTimeout(checkSession, 450);
     };
     var bad = function (e) {
       verifyBtn.disabled = false; verifyBtn.textContent = tr('verify');
@@ -386,46 +454,76 @@
   function complianceGateVisible() { return !!document.querySelector('.launch-gate'); }
 
   function maybeShow() {
-    if (safeGet(AUTHED_KEY) === '1') return true;
-    if (complianceAccepted() && !complianceGateVisible()) { openGate(); return true; }
-    return false;
+    if (leaving) return true;
+    if (!complianceAccepted() || complianceGateVisible()) return false;
+    if (account) { finishAuth(); return true; }
+    if (!checking) openGate();
+    return !!checking || !gate.hidden;
   }
-
-  /* Finish as soon as a Supabase session exists — no matter HOW it arrived:
-     - the user typed the 6-digit code (verifyOtp, handled in verifyCode)
-     - the user clicked the magic / confirm link in THIS tab
-       (detectSessionInUrl parses #access_token=... and fires SIGNED_IN)
-     - the user clicked the link in ANOTHER tab — the session lands in
-       localStorage (shared per-origin); the storage event + the poll
-       below pick it up here and close the gate too. */
   function checkSession() {
     var c = client();
-    if (!c) return;
-    c.auth.getSession().then(function (r) {
-      var s = r && r.data && r.data.session;
-      if (s && s.user) { currentEmail = s.user.email || currentEmail; finishAuth(); }
-    }).catch(function () {});
+    if (!c || checking || leaving || deleting) return checking;
+    checking = (async function(){
+      try {
+        var result = await c.auth.getSession();
+        if (!result.data?.session?.user) {
+          if (account) lockAndReload();
+          return;
+        }
+        var response = await c.auth.getUser();
+        var user = response.data?.user;
+        if (response.error || !user?.id || !user.email || !user.email_confirmed_at) {
+          if (account && response.error?.status === 401) lockAndReload();
+          return;
+        }
+        if (leaving || deleting) return;
+        if (user.id !== window.CAStore.uid) {
+          if (window.CAStore.uid) safeDel(PARENT_KEY);
+          // Recreate all in-memory views under the correct storage namespace.
+          if (JSON.parse(safeGet('sb-hcxwzsvicihnkmlrsftv-auth-token') || 'null')?.user?.id !== user.id) return;
+          lockAndReload();
+          return;
+        }
+        if (!account) {
+          account = user;
+          currentEmail = user.email;
+          var pref = user.user_metadata?.vera_language;
+          if (LANGS.includes(pref) && pref !== detectLang()) selectLanguage(pref);
+          showProfile();
+        }
+      } catch (_) {
+        if (!account) q('#agEmailErr').textContent = tr('errSend');
+      } finally {
+        checking = null;
+        if (!leaving && !deleting && !opened) maybeShow();
+      }
+    })();
+    return checking;
   }
   function initSession() {
     var c = client();
+    safeDel(AUTHED_KEY);
     if (!c) return;
-    checkSession();
     c.auth.onAuthStateChange(function (event, session) {
-      if (session && session.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')) {
-        currentEmail = session.user.email || currentEmail;
-        finishAuth();
+      if (deleting || leaving) return;
+      if (event === 'SIGNED_OUT' && account) { safeDel(PARENT_KEY); lockAndReload(); return; }
+      if (session?.user && (!account || session.user.id !== account.id || event === 'TOKEN_REFRESHED'))
+        setTimeout(checkSession, 0);
+    });
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'sb-hcxwzsvicihnkmlrsftv-auth-token' || e.key === null) {
+        if (account && (!e.newValue || JSON.parse(e.newValue)?.user?.id !== account.id)) { safeDel(PARENT_KEY); lockAndReload(); }
+        else checkSession();
       }
     });
-    // another tab (magic link) wrote the auth token — react here
-    window.addEventListener('storage', function (e) {
-      if (e.key && e.key.indexOf('-auth-token') !== -1 && e.newValue) checkSession();
-    });
-    // safety net: while the gate is open, re-check every 2.5 s
-    sessionWatch = setInterval(function () { if (!gate.hidden) checkSession(); else { clearInterval(sessionWatch); sessionWatch = null; } }, 2500);
+    window.addEventListener('pageshow', function(e){ if (e.persisted) checkSession(); });
+    checkSession();
+    sessionWatch = setInterval(function () { if (!gate.hidden && !account) checkSession(); }, 5000);
   }
 
   function init() {
     build();
+    document.addEventListener("app:language-changed", showProfile);
     initSession();
     if (maybeShow()) return;
     var tries = 0;
@@ -463,21 +561,16 @@
           throw failure;
         }
       })
-      .then(function () { return c.auth.signOut().catch(function () {}); })
+      .then(function () { deleting = true; window.CAStore.clearFamily(); return c.auth.signOut().catch(function () {}); })
       .then(function () { wipeAuthLocal(); });
   }
 
   window.CAAuth = {
     open: function () { openGate(); },
-    isAuthed: function () { return safeGet(AUTHED_KEY) === '1'; },
+    isAuthed: function () { return !!account && complianceAccepted() && !leaving; },
     setLang: function (code) { selectLanguage(code); },
     deleteAccount: function () { return deleteAccount(); },
-    signOut: function () {
-      wipeAuthLocal();
-      var c = client();
-      if (c) c.auth.signOut().finally(function () { location.reload(); });
-      else location.reload();
-    }
+    signOut: signOut
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

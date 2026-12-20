@@ -128,3 +128,13 @@ body:has(.vera-shell):not(:has(#home.active)){padding:0!important;margin:0!impor
 .vera-shell #settings .about-bio:before{filter:invert(1) hue-rotate(180deg) brightness(1.4)}
 .vera-shell #settings .analytics-symbol{background:#0b1c31;color:var(--gold)}
 .vera-shell #settings .analytics-manage{color:var(--gold)}
+.vera-shell #settings #ve-account{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#settings #ve-account h3,#settings #ve-account p{margin:0!important}
+#ve-account bdi{color:var(--ink);overflow-wrap:anywhere}
+#ve-account label{margin-top:6px;color:var(--soft);font-size:14px}
+#ve-account input,#ve-account button{border:var(--rim);padding:13px;border-radius:14px;font:16px system-ui;background:#081729;color:var(--ink);min-width:0}
+#ve-account button{cursor:pointer;background:transparent;color:var(--soft)}
+#ve-account .save{background:var(--gold);color:#071526;font-weight:600}
+#ve-account button:disabled{opacity:.6}
+#ve-account output{font-size:14px;color:var(--gold)}
+#ve-account output:empty{display:none}

@@ -18,7 +18,7 @@
     const active=document.querySelector('.main-language-buttons .lang-btn.active[data-language], .language-buttons .lang-btn.active[data-language], .lang-btn.active[data-language]');
     const activeValue=normalizeLanguage(active?.dataset.language);
     if(activeValue) return activeValue;
-    const stored=normalizeLanguage(localStorage.getItem('language'));
+    const stored=normalizeLanguage(window.CAStore.getItem('language'));
     if(stored) return stored;
     const html=normalizeLanguage(document.documentElement.lang);
     if(html) return html;
@@ -42,13 +42,13 @@
   }
 
   function getTickets(){
-    try{return JSON.parse(localStorage.getItem('child_astrology_support_tickets_v1')||'[]');}catch(_){return[];}
+    try{return JSON.parse(window.CAStore.getItem('child_astrology_support_tickets_v1')||'[]');}catch(_){return[];}
   }
 
   function saveTicket(ticket){
     const list=getTickets();
     list.unshift(ticket);
-    try{localStorage.setItem('child_astrology_support_tickets_v1',JSON.stringify(list.slice(0,25)));}catch(_){}
+    try{window.CAStore.setItem('child_astrology_support_tickets_v1',JSON.stringify(list.slice(0,25)));}catch(_){}
   }
 
   function compose(ticket){

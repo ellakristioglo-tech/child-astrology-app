@@ -153,7 +153,7 @@
   function disclosureText() { return lang()==='ru'?'Автоматический ответ создаётся на этом устройстве по фиксированным правилам. Это не человек и не внешний ИИ; вопрос никуда не отправляется.':lang()==='ua'?'Автоматична відповідь створюється на цьому пристрої за фіксованими правилами. Це не людина й не зовнішній ШІ; запитання нікуди не надсилається.':lang()==='en'?'The automatic response is created on this device from fixed rules. It is not a person or external AI, and the question is not sent anywhere.':'Het automatische antwoord wordt op dit apparaat gemaakt met vaste regels. Het is geen persoon of externe AI; de vraag wordt nergens heen gestuurd.'; }
   function histories() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const parsed = JSON.parse(window.CAStore.getItem(STORAGE_KEY) || '{}');
       const now = Date.now();
       let changed = false;
       Object.keys(parsed).forEach((id) => {
@@ -165,15 +165,15 @@
         if (kept.length) parsed[id] = kept; else { delete parsed[id]; changed = true; }
       });
       if (changed) {
-        if (Object.keys(parsed).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-        else localStorage.removeItem(STORAGE_KEY);
+        if (Object.keys(parsed).length) window.CAStore.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        else window.CAStore.removeItem(STORAGE_KEY);
       }
       return parsed;
-    } catch (_) { localStorage.removeItem(STORAGE_KEY); return {}; }
+    } catch (_) { window.CAStore.removeItem(STORAGE_KEY); return {}; }
   }
   function getHistory(id) { return histories()[String(id)] || []; }
-  function saveHistory(id, items) { const all = histories(); all[String(id)] = items.slice(-30); localStorage.setItem(STORAGE_KEY, JSON.stringify(all)); }
-  function selectedId() { const stored = localStorage.getItem(selectedKey); return children.some((c) => String(c.id) === stored) ? stored : (children[0] ? String(children[0].id) : ''); }
+  function saveHistory(id, items) { const all = histories(); all[String(id)] = items.slice(-30); window.CAStore.setItem(STORAGE_KEY, JSON.stringify(all)); }
+  function selectedId() { const stored = window.CAStore.getItem(selectedKey); return children.some((c) => String(c.id) === stored) ? stored : (children[0] ? String(children[0].id) : ''); }
   function childAge(child) { if (!child?.birthDate) return null; const birth = new Date(`${child.birthDate}T12:00:00`); if (Number.isNaN(birth.getTime())) return null; const now = new Date(); let years = now.getFullYear() - birth.getFullYear(); if (now < new Date(now.getFullYear(), birth.getMonth(), birth.getDate())) years -= 1; return Math.max(0, years); }
   function detectTopic(question, previousQuestion) {
     const q = question.toLowerCase();
@@ -298,7 +298,7 @@
       <div class="consultant-personal"><p><strong>${esc(ui.personal)}</strong><br>${esc(ui.personalText)}</p><a href="https://wa.me/31612554778" class="btn" target="_blank" rel="noopener">${esc(ui.whatsapp)}</a></div>
       <p class="consultant-note">${esc(ui.note)}</p>`;
     renderMessages(id);
-    root.querySelector('#consultantChild')?.addEventListener('change',(event)=>{localStorage.setItem(selectedKey,event.target.value);renderConsultant();});
+    root.querySelector('#consultantChild')?.addEventListener('change',(event)=>{window.CAStore.setItem(selectedKey,event.target.value);renderConsultant();});
     root.querySelectorAll('.consultant-chip').forEach((button)=>button.addEventListener('click',()=>{const found=ui.chips.find(([key])=>key===button.dataset.topic);const input=document.getElementById('consultantQuestion');if(input&&found){input.value=found[1];input.focus();}}));
     root.querySelector('#consultantSend')?.addEventListener('click',sendQuestion);
     root.querySelector('#consultantQuestion')?.addEventListener('keydown',(event)=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();sendQuestion();}});

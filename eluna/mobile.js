@@ -77,11 +77,11 @@ menuBox.className='menuBox'
 menuBox.innerHTML='<h2>'+tabs[4]+'</h2>'+sectionNames.map((name,i)=>'<button data-tool="'+i+'">'+icon([1,0,2][i])+'<span>'+name+'<small>'+sectionInfo[i]+'</small></span>›</button>').join('')+'<details><summary>'+about+'</summary></details>'
 $('#more').append(menuBox)
 menuBox.querySelector('details').append(author)
-const routes=['children','tarot','family-scent','notes','consultation','method','learning','sports','tips','settings']
+const routes=['children','tarot','family-scent','notes','consultation','methods-hub','learning','sports','tips','settings']
 const extra=R(`
 Заметки|Notities|Notes|Нотатки
-Консультация|Consultatie|Consultation|Консультація
-Методика|Methode|Method|Методика
+Помощник для родителя|Ouderhulp|Parent helper|Помічник для батьків
+Методы|Methoden|Methods|Методи
 Обучение|Leren|Learning|Навчання
 Спорт|Sport|Sport|Спорт
 Советы|Tips|Tips|Поради

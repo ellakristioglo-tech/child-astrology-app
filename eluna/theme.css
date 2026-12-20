@@ -16,3 +16,86 @@ body #auth-gate .ag-step{overflow-y:auto}
 body #auth-gate .ag-step:after{content:'';display:block;min-height:30px}
 body .sidebar,body .mobile-bottom-nav{background:#09182b}
 .about-bio:before{content:"";display:block;width:180px;height:120px;background:url(Vera-Eluna-Rays.png) center/contain no-repeat;margin:0 auto 12px}
+
+/* The dock has its own row, outside the scrolling content. */
+.vera-head,.vera-dock{display:none}
+body:has(.vera-shell){
+ --ink:#f4f7ff;--soft:#bfcee2;--gold:#efd59f;--rim:1px solid #aacbf12b;
+ --panel:linear-gradient(120deg,#172b44,#0c1b2e);
+ background:radial-gradient(circle at 22px 26px,#e6edff60 .65px,transparent 1px) 0 0/107px 101px,radial-gradient(circle at 51px 9px,#eff6ff49 .6px,transparent 1px) 0 0/71px 137px,linear-gradient(122deg,#060e1b,#0a192d 60%,#060f1e) !important;
+}
+body:has(.vera-shell) :is(.mobile-bottom-nav,.main-toolbar,.sidebar),body:has(.vera-shell)::before,body:has(.vera-shell)::after{display:none!important}
+body .app.vera-shell:not(:has(#home.active)){
+ display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;min-height:0!important;
+ margin:0 auto!important;padding:0!important;background:none!important;color:var(--ink);font-family:system-ui,sans-serif
+}
+body .vera-shell:not(:has(#home.active)) .main-content{
+ display:block!important;flex:1;overflow:auto!important;scroll-padding-block:20px;min-height:0!important;
+ width:100%!important;max-width:760px!important;margin:auto!important;padding:0 clamp(16px,4.6vw,32px) 30px!important;
+ background:none!important;box-sizing:border-box
+}
+.vera-shell:not(:has(#home.active)) .vera-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:10px 0 20px}
+.vera-head button,.vera-dock button{background:none;border:none;padding:0;margin:0;cursor:pointer;color:var(--soft);box-shadow:none}
+.vera-head button:first-child{width:44px;height:44px;text-align:left}
+.vera-head img.signature{display:block;width:144px;height:80px;object-fit:contain;filter:invert(1) hue-rotate(180deg) brightness(1.4)}
+.vera-head select{justify-self:end;width:auto;min-width:55px;padding:8px 5px;border:var(--rim);border-radius:24px;color:var(--ink);background:#14263c;font:14px system-ui;color-scheme:dark}
+.vera-shell:not(:has(#home.active)) .vera-dock{display:flex;flex:none;justify-content:center;background:#06111f;border-top:var(--rim);padding:9px 0 calc(10px + env(safe-area-inset-bottom))}
+.vera-dock button{display:grid;justify-items:center;gap:5px;width:min(20%,124px);font:12px system-ui;min-height:44px}
+.vera-dock button[aria-current],.vera-dock button:hover{color:var(--gold)}
+:is(.vera-head,.vera-dock,.methods-hub-icon) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+body .vera-shell .main-content>.section:not(#home){animation:none!important;margin:0!important;padding:0!important;min-width:0}
+body .vera-shell .main-content>.section:not(#home)>.card{
+ background:none!important;box-shadow:none!important;border:none!important;margin:0!important;padding:0!important;overflow:visible;color:var(--soft)
+}
+body .vera-shell .section:is(#methods-hub,#consultation,.active) :is(.card-title,.consultant-header h2,.methods-hub-title){
+ color:var(--ink)!important;font:normal clamp(30px,7vw,38px)/1.12 Georgia,serif!important;letter-spacing:-.7px;margin:0 0 18px!important;
+ padding:0!important;border:none!important;background:none!important;text-align:left!important
+}
+body .vera-shell #methods-hub .methods-hub-grid{grid-template-columns:1fr!important;gap:11px!important}
+body .vera-shell #methods-hub .methods-hub-grid button.methods-hub-button{
+ display:grid!important;grid-template-columns:30px 1fr 10px!important;gap:14px!important;
+ min-height:72px!important;height:auto!important;padding:17px 20px!important;background:var(--panel)!important;border:var(--rim)!important;
+ color:var(--ink)!important;box-shadow:none!important;border-radius:18px!important
+}
+body .vera-shell #methods-hub button .methods-hub-label{text-align:left!important;font:400 17px/1.35 system-ui!important;color:var(--ink)!important}
+body .vera-shell #methods-hub button .methods-hub-icon{color:var(--gold);line-height:0!important}
+.methods-hub-icon svg{width:26px;height:26px}
+body .vera-shell #methods-hub button:after{content:'';width:7px;height:7px;border:solid var(--soft);border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+body .vera-shell #methods-hub button:hover{border-color:#e7cc8f88!important}
+.vera-shell #consultation .consultant-header{display:block;margin-bottom:16px}
+.vera-shell #consultation .consultant-header img{display:none}
+.vera-shell #consultation :is(.consultant-header p,.consultant-note,.consultant-empty,.consultant-actions,.consultant-personal p,.consultant-context,.consultant-evidence small){color:var(--soft);font-weight:400}
+.vera-shell #consultation .consultant-header p{font-size:15px;line-height:1.55}
+.vera-shell #consultation .consultant-disclosure{background:#e8c7820a;color:#ecdbb7;border:0;border-left:2px solid #bca372;padding:10px 14px;border-radius:0 12px 12px 0;font:14px/1.5 system-ui}
+.vera-shell #consultation .consultant-disclosure strong{font:inherit;color:inherit}
+.vera-shell #consultation :is(.consultant-chip,.consultant-messages,.consultant-message,.consultant-personal,.consultant-context,.consultant-empty){border:var(--rim);background:var(--panel);color:var(--soft);box-shadow:none}
+.vera-shell #consultation .consultant-chip{font:14px/1.4 system-ui;text-align:left;white-space:normal;padding:11px 15px}
+.vera-shell #consultation :is(.consultant-field label,.consultant-clear,.consultant-message strong,.consultant-evidence a){color:var(--gold)}
+.vera-shell #consultation .consultant-message.user{background:#254367;color:white}
+.vera-shell #consultation :is(.consultant-field,.consultant-controls,.consultant-compose){min-width:0}
+@media(max-width:600px){.vera-shell #consultation :is(.consultant-controls,.consultant-compose){grid-template-columns:minmax(0,1fr)}}
+.vera-shell .section.active :is(.method-step,.settings-group,.info-block,.child-card,.note-card,.note-form,.scent-hero,.tarot-hero,.scent-mode,.scent-form-card,.tarot-panel,.tarot-spread,.tarot-helper,.install-guide,.children-empty,.notes-empty){
+ background:var(--panel)!important;border:var(--rim)!important;box-shadow:none!important;border-radius:18px;color:var(--soft)!important
+}
+.vera-shell .section.active :is(.step-title,.info-title,.child-name,.note-card-title,.form-group label,.install-guide summary,.settings-group h3,.scent-hero h2,.tarot-hero h2){color:var(--gold)!important}
+.vera-shell .section.active :is(.method-step,.info-block,.child-card,.note-card,.install-guide,.scent-mode,.tarot-panel,.tarot-spread) :is(p,li,label,h3,small,strong,.child-info,.note-card-content){color:var(--soft)!important}
+.vera-shell .section.active :is(.btn-primary,.step-number,.lang-btn.active){background:#efd59f!important;color:#071526!important;box-shadow:none!important;border:none}
+body .vera-shell .section.active :is(.form-group,.consultant-field,.consultant-compose,.tarot-field,.scent-field) :is(select,textarea,input:not([type=checkbox])){color-scheme:dark;background:#0d1e34!important;color:var(--ink)!important;border:1px solid #51637a!important;max-width:100%;font-size:16px;box-sizing:border-box}
+.vera-shell .section.active :is(textarea,input)::placeholder{color:#a7b9d1}
+.vera-shell .section.active :focus-visible{outline:2px solid var(--gold)!important;outline-offset:2px}
+body:has(.vera-shell):not(:has(#home.active)){padding:0!important;margin:0!important}
+.vera-shell .section.active .card-title .section-icon{display:none!important}
+.vera-shell #consultation .consultant-empty strong{color:var(--gold)!important}
+.vera-shell #consultation .consultant-empty{background:none;border:none}
+.vera-shell #consultation .consultant-chips{flex-wrap:wrap;overflow:visible;gap:8px}
+.vera-shell #consultation .consultant-field:has(#consultantChild:disabled){display:none}
+.vera-shell #consultation .vera-profile{border:var(--rim);border-radius:16px;background:#1a304a;color:var(--gold);padding:14px;font:16px system-ui;cursor:pointer}
+.vera-shell #consultation .consultant-controls:has(.vera-profile){display:flex;flex-direction:column-reverse;align-items:stretch;gap:8px}
+.vera-shell #consultation .consultant-controls:has(.vera-profile) .consultant-context{background:none;border:none;padding:0}
+.vera-shell #consultation .consultant-controls:has(.vera-profile)~:is(.consultant-chips,.consultant-messages,.consultant-compose,.consultant-actions){display:none}
+.vera-shell #consultation .consultant-personal a{background:#efd59f;color:#06111f}
+.vera-shell .section.active .method-step{margin:14px 0;padding:20px;line-height:1.55}
+.vera-shell .section.active .step-number{width:34px;height:34px;font:18px Georgia,serif}
+.vera-shell .section.active .step-title{font:23px Georgia,serif}
+.vera-shell .section.active :is(.support-hero,.support-card,.support-notice){background:var(--panel)!important;border:var(--rim)!important;box-shadow:none!important;color:var(--ink)!important}
+.vera-shell .section.active :is(.support-hero,.support-card,.support-notice) :is(h2,h3,p,label,summary){color:var(--soft)!important}

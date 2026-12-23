@@ -3,7 +3,8 @@ import path from 'node:path';
 
 const root = process.cwd();
 const out = path.join(root, 'dist');
-const skip = new Set(['.git', '.github', 'dist', 'node_modules', 'ios', 'scripts']);
+const skip = new Set(['.git', '.github', 'dist', 'node_modules', 'ios', 'scripts',
+  'tests', 'supabase', 'compliance', 'founder-pack', 'resources']);
 const skipFiles = new Set(['package.json', 'package-lock.json', 'capacitor.config.json']);
 
 fs.rmSync(out, { recursive: true, force: true });

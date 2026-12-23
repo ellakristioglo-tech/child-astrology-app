@@ -219,7 +219,16 @@
 
   function q(sel, root) { return (root || gate).querySelector(sel); }
   function qa(sel, root) { return Array.prototype.slice.call((root || gate).querySelectorAll(sel)); }
-  function tr(k) { return (I18N[lang] && I18N[lang][k]) || I18N[DEFAULT_LANG][k] || k; }
+  function isNativeApp() { return window.Capacitor?.isNativePlatform?.() === true; }
+  function tr(k) {
+    if (k === 'codeHint' && isNativeApp()) {
+      return ({nl:'Vul de volledige code uit de e-mail in en tik op Bevestigen.',
+        en:'Enter the full code from the email and tap Confirm.',
+        ru:'Введите код из письма целиком и нажмите «Подтвердить».',
+        ua:'Введіть повний код із листа й натисніть «Підтвердити».'})[lang];
+    }
+    return (I18N[lang] && I18N[lang][k]) || I18N[DEFAULT_LANG][k] || k;
+  }
 
   function detectLang() {
     var l = (window.currentLanguage || safeGet(LANG_KEY) || document.documentElement.lang || DEFAULT_LANG);
@@ -322,7 +331,11 @@
     continueBtn.disabled = true; continueBtn.textContent = tr('sending');
     var c = client();
     if (!c) { fail(new Error('Supabase authentication is not configured')); return; }
-    c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: location.origin } })
+    // The native WebView origin is not a public email callback address.
+    // Native uses verifyOtp in this app; leave the email link on the configured site URL.
+    var options = { shouldCreateUser: true };
+    if (!isNativeApp()) options.emailRedirectTo = location.origin;
+    c.auth.signInWithOtp({ email: email, options: options })
       .then(function (r) { r && r.error ? fail(r.error) : proceed(); })
       .catch(fail);
   }

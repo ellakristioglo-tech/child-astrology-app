@@ -50,7 +50,8 @@
 
   const params=new URLSearchParams(location.search);
   function supportedLanguage(value){return value==='uk'?'ua':['ru','ua','en','nl'].includes(value)?value:null;}
-  let language=supportedLanguage(params.get('lang'))||supportedLanguage(localStorage.getItem('language'))||'nl';
+  function storedLanguage(){try{return supportedLanguage(localStorage.getItem('language'))}catch{return null}}
+  let language=supportedLanguage(params.get('lang'))||storedLanguage()||'nl';
   let selected=Math.max(0,['privacy','cookies','terms','rights'].indexOf(params.get('doc')));
   function render(){
     const ui=alignParentScent(translated(language),language);document.documentElement.lang=language==='ua'?'uk':language;
@@ -59,6 +60,13 @@
     document.getElementById('legalApp').innerHTML=`<section class="legal-hero"><h1>${ui.title}</h1><p>${ui.intro}</p><p>${OFFICIAL_SITE}</p><p class="legal-review">${REVIEW_VERSION[language]||ui.review}</p></section><nav class="legal-tabs">${ui.tabs.map((label,index)=>`<button type="button" data-doc="${index}" class="${index===selected?'active':''}">${label}</button>`).join('')}</nav><article class="legal-document">${ui.docs[selected]}${healthNotice}<div class="legal-actions"><a href="index.html">${ui.back}</a><a href="index.html#settings">${ui.settings}</a></div></article>`;
     document.querySelectorAll('[data-doc]').forEach((button)=>button.addEventListener('click',()=>{selected=Number(button.dataset.doc);history.replaceState(null,'',`?lang=${language}&doc=${['privacy','cookies','terms','rights'][selected]}`);render();scrollTo({top:0,behavior:'smooth'})}));
   }
-  document.querySelectorAll('[data-language]').forEach((button)=>button.addEventListener('click',()=>{language=button.dataset.language;localStorage.setItem('language',language);render()}));
+  document.querySelectorAll('[data-language]').forEach((button)=>button.addEventListener('click',()=>{
+    language=button.dataset.language;
+    try{localStorage.setItem('language',language)}catch{}
+    const url=new URL(location.href);
+    url.searchParams.set('lang',language);
+    history.replaceState(null,'',url.href);
+    render();
+  }));
   render();
 })();

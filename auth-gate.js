@@ -320,15 +320,20 @@
 
     var proceed = function () {
       clearOtp(); showStep('code');
+      q('#agBack').disabled = false;
       continueBtn.disabled = false; continueBtn.textContent = words()[8];
     };
 
     var fail = function (e) {
+      q('#agBack').disabled = false;
+      verifyBtn.disabled = false;
       continueBtn.disabled = false; continueBtn.textContent = words()[8];
       err.textContent = authError(e,'errSend');
     };
 
     continueBtn.disabled = true; continueBtn.textContent = tr('sending');
+    verifyBtn.disabled = true;
+    q('#agBack').disabled = true;
     var c = client();
     if (!c) { fail(new Error('Supabase authentication is not configured')); return; }
     // The native WebView origin is not a public email callback address.
@@ -418,6 +423,7 @@
     verifyBtn.addEventListener('click', verifyCode);
     q('#agBack').addEventListener('click', function () { showStep('email'); try { emailInput.focus(); } catch (e) {} });
     resendBtn.addEventListener('click', function () {
+      if (continueBtn.disabled || verifyBtn.disabled) return;
       resendBtn.disabled = true;
       setTimeout(function () { resendBtn.disabled = false; }, 60000);
       sendCode();
